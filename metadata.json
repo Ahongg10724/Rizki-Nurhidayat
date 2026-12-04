@@ -1,0 +1,6 @@
+{
+  "name": "Komatsu HD785-7: Sistem EPC Valve & Hoist",
+  "description": "Simulasi interaktif tiga layer dan narasi suara edukatif mengenai hubungan sistem EPC Valve dan Hoist pada dump truck Komatsu HD785-7.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
