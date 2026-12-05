@@ -1,19 +1,21 @@
 import React from "react";
 import {
   AlertTriangle,
+  Loader2,
   Pause,
   Play,
   RotateCcw,
   Volume2,
-  Loader2,
 } from "lucide-react";
 import {
   FaultMode,
   HoistLeverPosition,
+  HQ_SIMULATION_DISCLAIMER,
   PRESET_SCENARIOS,
   SimulationInput,
   SystemTelemetry,
 } from "../data/hd785SystemData";
+import { SIMULATION_LIMITS } from "../config/hd785Geometry";
 
 interface ControlDeckProps {
   input: SimulationInput;
@@ -51,10 +53,10 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
         <div>
           <h2 className="text-base sm:text-lg font-semibold text-slate-100">
-            Panel Kontrol &amp; Simulasi
+            Panel Kontrol &amp; Parameter
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Ubah input operator untuk melihat reaksi berantai 3 layer
+            Setiap parameter dilengkapi klasifikasi sumber &amp; status
           </p>
         </div>
         <button
@@ -69,12 +71,12 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
 
       {/* 1. Hoist Lever Selector */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-xs font-medium text-slate-300">
-            Posisi Tuas Hoist (Layer 1)
+            Dump Control Lever (OEM FACT)
           </span>
-          <span className="font-mono text-xs tabular-nums text-amber-300">
-            {telemetry.potentiometerVolts.toFixed(2)} V
+          <span className="font-mono text-[11px] tabular-nums text-amber-300">
+            Ch A {telemetry.leverChannelAPct}% / Ch B {telemetry.leverChannelBPct}%
           </span>
         </div>
         <div className="grid grid-cols-4 gap-1.5 p-1 rounded-lg bg-[#0B1117] border border-slate-800">
@@ -96,26 +98,33 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             );
           })}
         </div>
+        <div className="text-[11px] text-slate-400 mt-1.5">
+          SEN05917-03 pp. 42–47 · Pemetaan Volt: PARTIAL / REQUIRES VERIFICATION
+        </div>
       </div>
 
-      {/* 2. Labeled Sliders with Exact Engineering Units */}
+      {/* 2. Labeled Sliders with Evidence Classification */}
       <div className="space-y-4">
-        {/* Lever Feathering Opening */}
+        {/* EPC Opening */}
         <div>
-          <div className="flex items-center justify-between text-xs mb-1.5">
+          <div className="flex items-center justify-between text-xs mb-1">
             <label htmlFor="slider-opening" className="font-medium text-slate-300">
-              Bukaan Tuas (Proporsional)
+              Bukaan Tuas Simulasi (EPC Opening)
             </label>
             <span className="font-mono tabular-nums text-amber-300">
-              {input.leverOpeningPct}%
+              {input.lever === "HOLD"
+                ? "0% (Hold)"
+                : input.lever === "FLOAT"
+                  ? "55% (Detent Float)"
+                  : `${telemetry.effectiveOpeningPct}%`}
             </span>
           </div>
           <input
             id="slider-opening"
             type="range"
-            min={15}
-            max={100}
-            step={5}
+            min={SIMULATION_LIMITS.MIN_OPENING_PCT}
+            max={SIMULATION_LIMITS.MAX_OPENING_PCT}
+            step={SIMULATION_LIMITS.OPENING_STEP_PCT}
             value={input.leverOpeningPct}
             disabled={input.lever === "HOLD" || input.lever === "FLOAT"}
             onChange={(e) =>
@@ -123,13 +132,16 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             }
             className="w-full precision-slider disabled:opacity-40"
           />
+          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+            SIMULATED / ILLUSTRATIVE · Kurva mA-MPa: NOT VERIFIED
+          </div>
         </div>
 
         {/* Engine RPM */}
         <div>
-          <div className="flex items-center justify-between text-xs mb-1.5">
+          <div className="flex items-center justify-between text-xs mb-1">
             <label htmlFor="slider-rpm" className="font-medium text-slate-300">
-              Putaran Mesin (Engine RPM)
+              Putaran Mesin (Engine Speed)
             </label>
             <span className="font-mono tabular-nums text-slate-200">
               {input.engineRpm} RPM
@@ -138,20 +150,23 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           <input
             id="slider-rpm"
             type="range"
-            min={700}
-            max={2100}
-            step={50}
+            min={SIMULATION_LIMITS.MIN_RPM}
+            max={SIMULATION_LIMITS.MAX_RPM}
+            step={SIMULATION_LIMITS.RPM_STEP}
             value={input.engineRpm}
             onChange={(e) => onChangeInput({ engineRpm: Number(e.target.value) })}
             className="w-full precision-slider"
           />
+          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+            OEM Ref: 650 rpm (Low/Float), 1,900 rpm (Lift), 2,250 rpm (High)
+          </div>
         </div>
 
         {/* Payload */}
         <div>
-          <div className="flex items-center justify-between text-xs mb-1.5">
+          <div className="flex items-center justify-between text-xs mb-1">
             <label htmlFor="slider-payload" className="font-medium text-slate-300">
-              Muatan Dump Body (Payload)
+              Muatan Simulasi (Payload)
             </label>
             <span className="font-mono tabular-nums text-slate-200">
               {input.payloadTons} Ton
@@ -160,8 +175,8 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           <input
             id="slider-payload"
             type="range"
-            min={0}
-            max={91}
+            min={SIMULATION_LIMITS.MIN_PAYLOAD_TONS}
+            max={SIMULATION_LIMITS.MAX_PAYLOAD_TONS}
             step={1}
             value={input.payloadTons}
             onChange={(e) =>
@@ -169,13 +184,16 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             }
             className="w-full precision-slider"
           />
+          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+            SIMULATED / ILLUSTRATIVE · Kurva kecepatan vs payload: NOT VERIFIED
+          </div>
         </div>
 
         {/* Body Angle Manual + Auto Motion Toggle */}
         <div>
-          <div className="flex items-center justify-between text-xs mb-1.5">
+          <div className="flex items-center justify-between text-xs mb-1">
             <label htmlFor="slider-angle" className="font-medium text-slate-300">
-              Sudut Dump Body (Uji Cushion/Snubbing)
+              Sudut Visual Dump Body
             </label>
             <div className="flex items-center gap-2">
               <span className="font-mono tabular-nums text-emerald-300">
@@ -189,12 +207,12 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
                 {autoAnimateBody ? (
                   <>
                     <Pause className="w-3 h-3 text-amber-400" />
-                    <span>Jeda Gerak</span>
+                    <span>Jeda</span>
                   </>
                 ) : (
                   <>
                     <Play className="w-3 h-3 text-emerald-400" />
-                    <span>Gerak Auto</span>
+                    <span>Auto</span>
                   </>
                 )}
               </button>
@@ -203,8 +221,8 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           <input
             id="slider-angle"
             type="range"
-            min={0}
-            max={49}
+            min={SIMULATION_LIMITS.MIN_BODY_ANGLE_DEG}
+            max={SIMULATION_LIMITS.MAX_BODY_ANGLE_DEG}
             step={0.5}
             value={input.bodyAngleDeg}
             onChange={(e) =>
@@ -212,6 +230,9 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             }
             className="w-full precision-slider"
           />
+          <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+            SIMULATED / ILLUSTRATIVE · Est. Siklus: {telemetry.estimatedCycleTimeSec !== null ? `${telemetry.estimatedCycleTimeSec} dtk` : "Tertahan"}
+          </div>
         </div>
       </div>
 
@@ -219,12 +240,12 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
       <div className="pt-3 border-t border-slate-800/80">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-slate-300">
-            Skenario Operasi &amp; Uji Gangguan
+            Skenario Standar &amp; Simulasi Gangguan
           </span>
           {input.fault !== "NONE" && (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-red-400">
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Simulasi Fault</span>
+              <span>Fault Simulasi</span>
             </span>
           )}
         </div>
@@ -234,18 +255,19 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             const active =
               (preset.id === "fault-open" && input.fault === "EPC_OPEN_CIRCUIT") ||
               (preset.id === "fault-pilot" && input.fault === "PILOT_PRESSURE_DROP") ||
-              (preset.id === "full-raise" &&
+              (preset.id === "lift-std" &&
                 input.fault === "NONE" &&
                 input.lever === "RAISE" &&
+                input.engineRpm === 1900 &&
                 input.leverOpeningPct === 100) ||
               (preset.id === "feathering" &&
                 input.fault === "NONE" &&
                 input.lever === "RAISE" &&
                 input.leverOpeningPct === 40) ||
-              (preset.id === "snubbing" &&
+              (preset.id === "float-std" &&
                 input.fault === "NONE" &&
                 input.lever === "FLOAT" &&
-                input.bodyAngleDeg <= 7);
+                input.engineRpm === 650);
 
             return (
               <button
@@ -275,19 +297,32 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             onClick={() => onChangeInput({ fault: "NONE" as FaultMode })}
             className="mt-2 w-full py-2 px-3 rounded-lg border border-emerald-500/40 bg-emerald-950/20 hover:bg-emerald-950/40 text-xs font-medium text-emerald-300 transition-colors"
           >
-            Pulihkan Sistem ke Kondisi Normal
+            Pulihkan Simulasi ke Kondisi Normal
           </button>
         )}
       </div>
 
-      {/* 4. Live Causal Chain Explanation + Gemini TTS Trigger */}
+      {/* 4. Live Causal Chain Explanation + Disclaimer */}
       <div className="pt-3 border-t border-slate-800/80 space-y-3">
         <div>
-          <div className="text-xs font-semibold text-slate-200 mb-1">
-            Analisis Hubungan Saat Ini
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-semibold text-slate-200">
+              Analisis Kondisi Simulasi
+            </span>
+            <span className="text-[11px] font-mono text-amber-300">
+              Pilot Sim: {telemetry.epcPilotPressureMpa.toFixed(2)} MPa · {telemetry.dataClassification}
+            </span>
           </div>
+          {telemetry.pilotZeroNotice && (
+            <div className="mb-2 rounded border border-amber-500/40 bg-amber-950/20 px-2.5 py-1.5 text-[11px] font-mono text-amber-200 leading-snug">
+              {telemetry.pilotZeroNotice}
+            </div>
+          )}
           <p className="text-xs text-slate-300 leading-relaxed">
             {telemetry.causalSummary}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-2 leading-snug">
+            {HQ_SIMULATION_DISCLAIMER}
           </p>
         </div>
 

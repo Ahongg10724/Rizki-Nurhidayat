@@ -9,10 +9,16 @@ interface TtsState {
   error: string | null;
 }
 
-export function useGeminiTts() {
+export function useGeminiTts(onTrackEnded?: (trackId: string) => void) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlCacheRef = useRef<Map<string, string>>(new Map());
+  const inflightCacheRef = useRef<Map<string, Promise<string>>>(new Map());
   const activeRequestIdRef = useRef<number>(0);
+  const onTrackEndedRef = useRef(onTrackEnded);
+
+  useEffect(() => {
+    onTrackEndedRef.current = onTrackEnded;
+  }, [onTrackEnded]);
 
   const [state, setState] = useState<TtsState>({
     isLoading: false,
@@ -45,6 +51,77 @@ export function useGeminiTts() {
       cache.clear();
     };
   }, [cleanupAudioElement]);
+
+  const fetchOrGetAudioUrl = useCallback(
+    async (options: {
+      text: string;
+      voiceName: string;
+      style: string;
+      forceRefresh?: boolean;
+    }): Promise<string> => {
+      const { text, voiceName, style, forceRefresh = false } = options;
+      const cacheKey = `${voiceName}|${style}|${text}`;
+
+      if (!forceRefresh) {
+        const cached = urlCacheRef.current.get(cacheKey);
+        if (cached) return cached;
+
+        const existingPromise = inflightCacheRef.current.get(cacheKey);
+        if (existingPromise) return existingPromise;
+      }
+
+      const promise = (async () => {
+        const response = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            voiceName,
+            style,
+            model: "gemini-3.8-flash-lite-tts",
+          }),
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload?.error || `HTTP ${response.status}`);
+        }
+
+        const base64Audio: string | undefined = payload?.audioBase64;
+        if (!base64Audio) {
+          throw new Error("Respons audio kosong dari server.");
+        }
+
+        // Unary Gemini TTS returns a complete WAV file (RIFF header included); play directly
+        const binaryString = atob(base64Audio);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i += 1) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        const wavBlob = new Blob([bytes], { type: "audio/wav" });
+        const objectUrl = URL.createObjectURL(wavBlob);
+        urlCacheRef.current.set(cacheKey, objectUrl);
+        return objectUrl;
+      })();
+
+      inflightCacheRef.current.set(cacheKey, promise);
+      try {
+        return await promise;
+      } finally {
+        inflightCacheRef.current.delete(cacheKey);
+      }
+    },
+    []
+  );
+
+  const prefetchTrack = useCallback(
+    (options: { text: string; voiceName: string; style: string }) => {
+      fetchOrGetAudioUrl(options).catch(() => {
+        // Silent background prefetch
+      });
+    },
+    [fetchOrGetAudioUrl]
+  );
 
   const stop = useCallback(() => {
     activeRequestIdRef.current += 1;
@@ -83,9 +160,7 @@ export function useGeminiTts() {
       forceRefresh?: boolean;
     }) => {
       const { trackId, text, voiceName, style, forceRefresh = false } = options;
-      const cacheKey = `${voiceName}|${style}|${text}`;
 
-      // If clicking the exact currently active track while paused or playing, toggle it unless forceRefresh
       if (!forceRefresh && state.activeTrackId === trackId && audioRef.current) {
         togglePlayPause();
         return;
@@ -104,44 +179,12 @@ export function useGeminiTts() {
       });
 
       try {
-        let objectUrl = !forceRefresh ? urlCacheRef.current.get(cacheKey) : undefined;
-
-        if (!objectUrl) {
-          const response = await fetch("/api/tts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              text,
-              voiceName,
-              style,
-              model: "gemini-3.8-flash-tts",
-            }),
-          });
-
-          const payload = await response.json();
-          if (!response.ok) {
-            throw new Error(payload?.error || `HTTP ${response.status}`);
-          }
-
-          if (requestId !== activeRequestIdRef.current) {
-            return;
-          }
-
-          const base64Audio: string | undefined = payload?.audioBase64;
-          if (!base64Audio) {
-            throw new Error("Respons audio kosong dari server.");
-          }
-
-          // Unary Gemini TTS returns a complete WAV file (RIFF header included); play directly
-          const binaryString = atob(base64Audio);
-          const bytes = new Uint8Array(binaryString.length);
-          for (let i = 0; i < binaryString.length; i += 1) {
-            bytes[i] = binaryString.charCodeAt(i);
-          }
-          const wavBlob = new Blob([bytes], { type: "audio/wav" });
-          objectUrl = URL.createObjectURL(wavBlob);
-          urlCacheRef.current.set(cacheKey, objectUrl);
-        }
+        const objectUrl = await fetchOrGetAudioUrl({
+          text,
+          voiceName,
+          style,
+          forceRefresh,
+        });
 
         if (requestId !== activeRequestIdRef.current) {
           return;
@@ -171,6 +214,7 @@ export function useGeminiTts() {
             isPlaying: false,
             currentTime: prev.duration,
           }));
+          onTrackEndedRef.current?.(trackId);
         };
 
         audio.onerror = () => {
@@ -205,12 +249,13 @@ export function useGeminiTts() {
         });
       }
     },
-    [cleanupAudioElement, state.activeTrackId, togglePlayPause]
+    [cleanupAudioElement, fetchOrGetAudioUrl, state.activeTrackId, togglePlayPause]
   );
 
   return {
     ...state,
     playTrack,
+    prefetchTrack,
     togglePlayPause,
     stop,
   };

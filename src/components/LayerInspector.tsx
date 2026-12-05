@@ -15,6 +15,7 @@ import {
   LayerId,
   VOICE_PERSONAS,
 } from "../data/hd785SystemData";
+import { HYDRAULIC_SAFETY_BOUNDARIES } from "../config/hd785Geometry";
 
 interface LayerInspectorProps {
   selectedLayer: LayerId;
@@ -116,8 +117,10 @@ export const LayerInspector: React.FC<LayerInspectorProps> = ({
         {/* Left: Engineering Breakdown (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           <div>
-            <div className="text-xs font-mono text-sky-400">
-              {detail.indexLabel}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-sky-400">
+              <span>{detail.indexLabel}</span>
+              <span className="text-slate-600" aria-hidden="true">·</span>
+              <span className="text-slate-400">{detail.sourceCitation}</span>
             </div>
             <h3 className="text-lg sm:text-xl font-semibold text-slate-100 mt-1">
               {detail.title}
@@ -168,17 +171,21 @@ export const LayerInspector: React.FC<LayerInspectorProps> = ({
                   <tr className="border-b border-slate-800 bg-[#0B1117] text-xs font-semibold text-slate-400">
                     <th className="py-2.5 px-3.5">Komponen / Lapisan</th>
                     <th className="py-2.5 px-3.5">Fungsi Utama</th>
-                    <th className="py-2.5 px-3.5 whitespace-nowrap">Spesifikasi Nominal</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Klasifikasi</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Referensi / Nilai</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 text-xs sm:text-sm">
                   {detail.keyComponents.map((comp) => (
                     <tr key={comp.name} className="bg-[#0E151E]">
-                      <td className="py-3 px-3.5 font-semibold text-slate-100 whitespace-nowrap">
+                      <td className="py-3 px-3.5 font-semibold text-slate-100">
                         {comp.name}
                       </td>
                       <td className="py-3 px-3.5 text-slate-300 leading-snug">
                         {comp.functionDesc}
+                      </td>
+                      <td className="py-3 px-3.5 font-mono text-xs text-sky-300 whitespace-nowrap">
+                        {comp.classification}
                       </td>
                       <td className="py-3 px-3.5 font-mono text-xs tabular-nums text-amber-300 whitespace-nowrap">
                         {comp.nominalSpec}
@@ -190,16 +197,30 @@ export const LayerInspector: React.FC<LayerInspectorProps> = ({
             </div>
           </div>
 
-          {/* Diagnostic Rule */}
-          <div className="rounded-lg border border-slate-800 bg-[#0B1117] p-4 flex items-start gap-3">
-            <Wrench className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="text-xs font-semibold text-sky-300">
-                Aturan Diagnosis Lapangan
+          {/* Diagnostic Rule + Hydraulic Safety Boundaries */}
+          <div className="space-y-3">
+            <div className="rounded-lg border border-slate-800 bg-[#0B1117] p-4 flex items-start gap-3">
+              <Wrench className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-semibold text-sky-300">
+                  Aturan Diagnosis Lapangan (Urutan Prosedur OEM)
+                </div>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                  {detail.diagnosticRule}
+                </p>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                {detail.diagnosticRule}
-              </p>
+            </div>
+
+            <div className="rounded-lg border border-red-500/30 bg-[#0B1117] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-red-300">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>Batas Keselamatan Pengukuran &amp; Pengujian Hidrolik</span>
+              </div>
+              <ul className="mt-1.5 space-y-1 text-xs text-slate-300 list-disc pl-4 leading-snug">
+                {HYDRAULIC_SAFETY_BOUNDARIES.map((rule, idx) => (
+                  <li key={idx}>{rule}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
