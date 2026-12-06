@@ -105,8 +105,12 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
     useState<VideoExportProgress | null>(null);
   const [exportedMp4, setExportedMp4] = useState<{
     downloadUrl: string;
+    expiresAtIso?: string;
+    ttlMinutes?: number;
     validation: VideoFileValidation;
   } | null>(null);
+  const [remainingExpirySec, setRemainingExpirySec] = useState<number | null>(null);
+  const [isSavingMp4, setIsSavingMp4] = useState(false);
 
   // Right-hand inspector tab inside studio: scenes | subtitles | qc
   const [editorTab, setEditorTab] = useState<"scenes" | "subtitles" | "qc">(
@@ -478,6 +482,93 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
     }
   };
 
+  useEffect(() => {
+    const expIso = exportedMp4?.expiresAtIso ?? exportedMp4?.validation.expiresAtIso;
+    if (!expIso) {
+      setRemainingExpirySec(null);
+      return;
+    }
+    const updateRemaining = () => {
+      const diffSec = Math.max(
+        0,
+        Math.floor((new Date(expIso).getTime() - Date.now()) / 1000)
+      );
+      setRemainingExpirySec(diffSec);
+    };
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
+    return () => window.clearInterval(timer);
+  }, [exportedMp4]);
+
+  const handleSaveMp4ToDevice = async () => {
+    if (!exportedMp4) return;
+    setStudioError(null);
+    setIsSavingMp4(true);
+    const fileName = "Komatsu-HD785-7-EPC-Hoist-C02-V1.3-1080x1920.mp4";
+    try {
+      const resp = await fetch(`${exportedMp4.downloadUrl}?download=1`);
+      if (resp.status === 410 || resp.status === 404) {
+        throw new Error(
+          "Link unduh MP4 telah kedaluwarsa dan dibersihkan dari server. Silakan jalankan Ekspor MP4 ulang."
+        );
+      }
+      if (!resp.ok) {
+        throw new Error("Gagal mengunduh file MP4 dari server.");
+      }
+      const blob = await resp.blob();
+      const savePicker = (
+        window as unknown as {
+          showSaveFilePicker?: (opts: unknown) => Promise<{
+            createWritable: () => Promise<{
+              write: (data: Blob) => Promise<void>;
+              close: () => Promise<void>;
+            }>;
+          }>;
+        }
+      ).showSaveFilePicker;
+
+      if (typeof savePicker === "function") {
+        try {
+          const handle = await savePicker({
+            suggestedName: fileName,
+            types: [
+              {
+                description: "MPEG-4 Video",
+                accept: { "video/mp4": [".mp4"] },
+              },
+            ],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return;
+        } catch (pickerErr) {
+          if (
+            pickerErr instanceof Error &&
+            pickerErr.name === "AbortError"
+          ) {
+            return;
+          }
+        }
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch (err: unknown) {
+      setStudioError(
+        err instanceof Error ? err.message : "Gagal menyimpan file MP4."
+      );
+    } finally {
+      setIsSavingMp4(false);
+    }
+  };
+
   const qcChecks = useMemo(
     () =>
       runQualityControlChecks({
@@ -492,7 +583,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
   const activeAudioMeta = audioMetaByScene[activeScene.id];
   const isAudioOverflow =
     activeAudioMeta &&
-    activeAudioMeta.durationSec > activeScene.durationSec + 0.25;
+    activeAudioMeta.durationSec > activeScene.durationSec;
 
   return (
     <section
@@ -609,47 +700,86 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>
                   {exportedMp4.validation.passed
-                    ? "File MP4 Lolos Validasi FFprobe (1080×1920 · 30 fps · 90 dtk · Audio Aktif)"
-                    : "File MP4 Selesai Dirender (Periksa Catatan Validasi)"}
+                    ? "File MP4 Lolos Validasi FFprobe Ketat (1080×1920 · 30 fps · 2.700 frame · H.264/AAC)"
+                    : "File MP4 Gagal Validasi Parameter Wajib"}
                 </span>
               </div>
-              <a
-                href={exportedMp4.downloadUrl}
-                download="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-1080x1920.mp4"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold whitespace-nowrap"
-              >
-                <Download className="w-4 h-4" />
-                <span>Unduh File MP4</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isSavingMp4 || remainingExpirySec === 0}
+                  onClick={handleSaveMp4ToDevice}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 text-xs font-semibold whitespace-nowrap"
+                >
+                  {isSavingMp4 ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                  <span>Simpan MP4 ke Perangkat</span>
+                </button>
+                <a
+                  href={`${exportedMp4.downloadUrl}?download=1`}
+                  download="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-1080x1920.mp4"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-200 text-xs font-medium whitespace-nowrap"
+                >
+                  <span>Unduh Link Langsung</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="rounded border border-sky-500/40 bg-sky-950/20 px-3 py-2 text-[11px] font-mono text-sky-200 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                MASA BERLAKU LINK UNDUH ({exportedMp4.ttlMinutes ?? exportedMp4.validation.ttlMinutes ?? 30} MENIT):{" "}
+                {remainingExpirySec === null
+                  ? "Segera simpan file MP4 sebelum sesi dibersihkan otomatis."
+                  : remainingExpirySec > 0
+                    ? `Tersisa ${formatClock(remainingExpirySec)} sebelum pembersihan otomatis sesi server.`
+                    : "Link unduh telah kedaluwarsa dan dibersihkan. Silakan ekspor ulang jika belum tersimpan."}
+              </span>
+              {(exportedMp4.expiresAtIso ?? exportedMp4.validation.expiresAtIso) && (
+                <span className="text-sky-300">
+                  Kedaluwarsa: {new Date(exportedMp4.expiresAtIso ?? exportedMp4.validation.expiresAtIso ?? "").toLocaleTimeString("id-ID")}
+                </span>
+              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
               <div className="rounded border border-slate-800 bg-[#111923] p-2.5">
-                <div className="text-slate-400">Resolusi</div>
+                <div className="text-slate-400">Resolusi &amp; Frame</div>
                 <div className="text-slate-100 font-semibold mt-0.5">
-                  {exportedMp4.validation.width} × {exportedMp4.validation.height}
+                  {exportedMp4.validation.width}×{exportedMp4.validation.height} ·{" "}
+                  {exportedMp4.validation.videoFrameCount ?? 0}/2700
+                </div>
+                <div className="text-[10px] text-emerald-300 mt-0.5">
+                  Hilang: {exportedMp4.validation.missingFrames ?? 0} · Dup: {exportedMp4.validation.duplicateFrames ?? 0}
                 </div>
               </div>
               <div className="rounded border border-slate-800 bg-[#111923] p-2.5">
                 <div className="text-slate-400">Frame Rate</div>
                 <div className="text-slate-100 font-semibold mt-0.5">
-                  {exportedMp4.validation.fps} fps (CFR)
+                  {exportedMp4.validation.fps} / {exportedMp4.validation.avgFps ?? exportedMp4.validation.fps} fps (CFR)
                 </div>
               </div>
               <div className="rounded border border-slate-800 bg-[#111923] p-2.5">
-                <div className="text-slate-400">Durasi &amp; Ukuran</div>
+                <div className="text-slate-400">Durasi V / A &amp; Ukuran</div>
                 <div className="text-slate-100 font-semibold mt-0.5">
-                  {exportedMp4.validation.durationSec.toFixed(2)}s ·{" "}
+                  {exportedMp4.validation.durationSec.toFixed(2)}s / {(exportedMp4.validation.audioDurationSec ?? 0).toFixed(2)}s
+                </div>
+                <div className="text-[10px] text-slate-400 mt-0.5">
                   {(exportedMp4.validation.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB
                 </div>
               </div>
               <div className="rounded border border-slate-800 bg-[#111923] p-2.5">
-                <div className="text-slate-400">Codec Video/Audio</div>
+                <div className="text-slate-400">Codec Video &amp; Audio</div>
                 <div className="text-slate-100 font-semibold mt-0.5">
                   {exportedMp4.validation.videoCodec.toUpperCase()} /{" "}
                   {exportedMp4.validation.hasAudio
                     ? exportedMp4.validation.audioCodec.toUpperCase()
                     : "TIDAK ADA"}
+                </div>
+                <div className="text-[10px] text-slate-400 mt-0.5">
+                  {exportedMp4.validation.audioSampleRate ?? 0} Hz · {exportedMp4.validation.audioChannels ?? 0} ch
                 </div>
               </div>
             </div>

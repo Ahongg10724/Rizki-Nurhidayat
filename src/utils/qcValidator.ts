@@ -33,12 +33,23 @@ export interface VideoFileValidation {
   width: number;
   height: number;
   fps: number;
+  avgFps?: number;
+  videoFrameCount?: number;
+  inputFrameCount?: number;
+  missingFrames?: number;
+  duplicateFrames?: number;
   durationSec: number;
+  videoDurationSec?: number;
+  audioDurationSec?: number;
   videoCodec: string;
   audioCodec: string;
   hasAudio: boolean;
+  audioSampleRate?: number;
+  audioChannels?: number;
   fileSizeBytes: number;
   sha256?: string;
+  expiresAtIso?: string;
+  ttlMinutes?: number;
   passed: boolean;
 }
 
@@ -198,7 +209,7 @@ export function runQualityControlChecks(params: {
 
   const timingOverflowScenes = VIDEO_STORYBOARD_SCENES.filter((s) => {
     const info = audioByScene[s.id];
-    return info && info.sourceType !== "none" && info.durationSec > s.durationSec + 0.25;
+    return info && info.sourceType !== "none" && info.durationSec > s.durationSec;
   }).map((s) => s.sceneNumber);
 
   const checks: QcCheckItem[] = [
@@ -278,10 +289,31 @@ export function runQualityControlChecks(params: {
     {
       id: "video-mp4-probe",
       category: "VIDEO QC",
-      label: "Ekspor MP4 & FFprobe/SHA-256 (1080×1920, 30 fps, 90 dtk, H.264 + AAC)",
-      passed: Boolean(exportedValidation?.passed),
+      label: "Ekspor MP4 & FFprobe/SHA-256 (1080×1920, 30 fps, 2.700 frame, 90 dtk, H.264 + AAC 48 kHz 2 ch)",
+      passed: Boolean(
+        exportedValidation &&
+          exportedValidation.passed &&
+          exportedValidation.width === 1080 &&
+          exportedValidation.height === 1920 &&
+          Math.abs(exportedValidation.fps - 30) < 0.05 &&
+          (exportedValidation.avgFps === undefined ||
+            Math.abs(exportedValidation.avgFps - 30) < 0.05) &&
+          exportedValidation.videoFrameCount === 2700 &&
+          exportedValidation.missingFrames === 0 &&
+          exportedValidation.duplicateFrames === 0 &&
+          exportedValidation.videoCodec === "h264" &&
+          exportedValidation.hasAudio &&
+          exportedValidation.audioCodec === "aac" &&
+          exportedValidation.audioSampleRate === 48000 &&
+          exportedValidation.audioChannels === 2 &&
+          exportedValidation.durationSec >= 89.8 &&
+          exportedValidation.durationSec <= 90.2 &&
+          (exportedValidation.audioDurationSec ?? 0) >= 89.8 &&
+          (exportedValidation.audioDurationSec ?? 0) <= 90.2 &&
+          Boolean(exportedValidation.sha256 && /^[a-f0-9]{64}$/.test(exportedValidation.sha256))
+      ),
       detail: exportedValidation
-        ? `${exportedValidation.width}×${exportedValidation.height} · ${exportedValidation.fps} fps · ${exportedValidation.durationSec.toFixed(2)}s · ${exportedValidation.videoCodec}/${exportedValidation.audioCodec} · ${(exportedValidation.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB${exportedValidation.sha256 ? ` · SHA-256: ${exportedValidation.sha256.slice(0, 16)}...` : ""}`
+        ? `${exportedValidation.width}×${exportedValidation.height} · ${exportedValidation.fps} fps (${exportedValidation.videoFrameCount ?? 0} frame) · V:${exportedValidation.durationSec.toFixed(2)}s A:${(exportedValidation.audioDurationSec ?? 0).toFixed(2)}s · ${exportedValidation.videoCodec}/${exportedValidation.audioCodec} (${exportedValidation.audioSampleRate ?? 0} Hz ${exportedValidation.audioChannels ?? 0}ch) · ${(exportedValidation.fileSizeBytes / (1024 * 1024)).toFixed(2)} MB${exportedValidation.sha256 ? ` · SHA-256: ${exportedValidation.sha256.slice(0, 16)}...` : ""}`
         : "Belum diekspor pada sesi ini — klik Ekspor MP4 (1080×1920) untuk menghasilkan MP4, FFprobe & SHA-256.",
     },
   ];

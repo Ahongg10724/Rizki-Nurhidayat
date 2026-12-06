@@ -15,6 +15,8 @@ export interface VideoExportProgress {
 
 export interface ExportMp4Result {
   downloadUrl: string;
+  expiresAtIso?: string;
+  ttlMinutes?: number;
   validation: VideoFileValidation;
 }
 
@@ -162,6 +164,19 @@ export async function exportVerticalMp4Video(options: {
 
   await audioCtx.close().catch(() => {});
 
+  // Validate no scene narration exceeds its assigned slot (prevents clipped narration / CTA)
+  for (const scene of scenes) {
+    const buf = sceneBuffers[scene.id];
+    if (!buf) {
+      throw new Error(`Audio Adegan ${scene.sceneNumber} belum tersedia.`);
+    }
+    if (buf.duration > scene.durationSec + 0.02) {
+      throw new Error(
+        `Durasi audio Adegan ${scene.sceneNumber} (${buf.duration.toFixed(2)}s) melebihi slot adegan (${scene.durationSec}s). Sesuaikan audio terlebih dahulu agar narasi/CTA tidak terpotong.`
+      );
+    }
+  }
+
   // Step 2: Mix all 6 scene audio tracks onto an exact 90.000s timeline (no artificial speed-up)
   onProgress({
     phase: "fetching_audio",
@@ -183,7 +198,7 @@ export async function exportVerticalMp4Video(options: {
     const src = offlineCtx.createBufferSource();
     src.buffer = buf;
     src.connect(offlineCtx.destination);
-    // Do NOT alter playbackRate; place cleanly at scene.startTimeSec and cap only at scene slot end
+    // Do NOT alter playbackRate; place cleanly at scene.startTimeSec
     src.start(scene.startTimeSec, 0, scene.durationSec);
   }
 
@@ -201,19 +216,20 @@ export async function exportVerticalMp4Video(options: {
   }
   const sessionId: string = initJson.sessionId;
 
-  // Upload 90s WAV audio
-  const wavBlob = new Blob([wavBytes.buffer.slice(0) as ArrayBuffer], {
-    type: "audio/wav",
-  });
-  const audioUploadRes = await fetch(`/api/video-export/audio/${sessionId}`, {
-    method: "POST",
-    headers: { "Content-Type": "audio/wav" },
-    body: wavBlob,
-  });
-  if (!audioUploadRes.ok) {
-    const errJson = await audioUploadRes.json().catch(() => ({}));
-    throw new Error(errJson?.error || "Gagal mengunggah track audio WAV ke server.");
-  }
+  try {
+    // Upload 90s WAV audio
+    const wavBlob = new Blob([wavBytes.buffer.slice(0) as ArrayBuffer], {
+      type: "audio/wav",
+    });
+    const audioUploadRes = await fetch(`/api/video-export/audio/${sessionId}`, {
+      method: "POST",
+      headers: { "Content-Type": "audio/wav" },
+      body: wavBlob,
+    });
+    if (!audioUploadRes.ok) {
+      const errJson = await audioUploadRes.json().catch(() => ({}));
+      throw new Error(errJson?.error || "Gagal mengunggah track audio WAV ke server.");
+    }
 
   // Step 4: Render 2,700 deterministic 1080x1920 frames @ 30fps and upload in batches
   const canvas = document.createElement("canvas");
@@ -347,6 +363,14 @@ export async function exportVerticalMp4Video(options: {
 
   return {
     downloadUrl: finalizeJson.downloadUrl as string,
+    expiresAtIso: finalizeJson.expiresAtIso as string | undefined,
+    ttlMinutes: finalizeJson.ttlMinutes as number | undefined,
     validation: finalizeJson.validation as VideoFileValidation,
   };
+  } catch (exportErr) {
+    await fetch(`/api/video-export/session/${sessionId}`, {
+      method: "DELETE",
+    }).catch(() => {});
+    throw exportErr;
+  }
 }
