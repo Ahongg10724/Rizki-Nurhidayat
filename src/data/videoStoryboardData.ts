@@ -166,20 +166,20 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
     {
       id: "scene-05-cue-1",
       startOffsetSec: 0,
-      endOffsetSec: 5.5,
-      text: "Mode Float: chamber C, B, dan H terhubung ke D.",
+      endOffsetSec: 5.2,
+      text: "Mode FLOAT: chamber C, B, dan H terhubung ke D.",
     },
     {
       id: "scene-05-cue-2",
-      startOffsetSec: 5.5,
-      endOffsetSec: 11,
-      text: "Sisi head dan bottom silinder saling terhubung bebas.",
+      startOffsetSec: 5.2,
+      endOffsetSec: 10.4,
+      text: "Sisi head dan bottom silinder terhubung melalui Hoist Valve.",
     },
     {
       id: "scene-05-cue-3",
-      startOffsetSec: 11,
+      startOffsetSec: 10.4,
       endOffsetSec: 16,
-      text: "Dump body turun perlahan mengikuti aliran internal ini.",
+      text: "Pada mode FLOAT, dump body dapat bergerak bebas mengikuti beban dan gravitasi.",
     },
   ],
   "scene-06": [
@@ -248,7 +248,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
     durationSec: 17,
     startTimeSec: 10,
     visualDirection:
-      "Sorot blok alur Layer 1 (Dump Lever → Potentiometer Ch A/B → Retarder Controller → HEPC & HSOL) bersama gerak awal bak HD785-7 dan takarir ringkas maks. 2 baris.",
+      "RF-01 Fokus Progresif Layer 1: Perbesar blok Dump Lever → Potentiometer (2 kanal berlawanan) → Retarder Controller (HEPC & HSOL); Layer 2 & 3 tampil ringkas redup sebagai konteks.",
     keyTakeaway:
       "Potentiometer mengirim dua sinyal berlawanan ke Retarder Controller untuk mengaktifkan HEPC dan HSOL secara terpisah dari oli.",
     evidenceTag: "OEM FACT",
@@ -274,7 +274,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
     durationSec: 18,
     startTimeSec: 27,
     visualDirection:
-      "Sorot skematik EPC Valve yang disederhanakan: P1 (tangki), T1/T2 (tangki), Port A (Raise), Port B (Lower), dan P2 terpisah sebagai pick-up port; garis korelasi titik-titik ke Hoist PA/PB.",
+      "RF-01 Fokus Progresif Layer 2: Perbesar skematik EPC Valve (P1 dari tangki, T1/T2 ke tangki, Port A Raise, Port B Lower, dan P2 pick-up port terpisah) dengan jembatan korelasi titik-titik ke Hoist PA/PB; Layer 1 & 3 sebagai konteks ringkas redup.",
     keyTakeaway:
       "P1 dari tangki, T1/T2 ke tangki, A/B ke sisi Raise/Lower, dan P2 khusus pick-up port (bukan jalur output pilot).",
     evidenceTag: "OEM FACT",
@@ -300,7 +300,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
     durationSec: 13,
     startTimeSec: 45,
     visualDirection:
-      "Perbesar ilustrasi eksternal Hoist Valve (PA/PB/P/T/A/B): panah searah Steering → Port P dan panah dua arah Port A/B ↔ Hoist Cylinder saat dump body naik ke 49°.",
+      "RF-01 Fokus Progresif Layer 3: Perbesar Hoist Valve eksternal & Hoist Cylinder bersama panah aliran animasi Steering → P dan P→B / A→T (A Head, B Bottom) saat dump body naik ke 49°; Layer 1 & 2 tampil ringkas redup.",
     keyTakeaway:
       "Suplai Steering masuk Port P Hoist Valve; hanya Port Eksternal A (Head) dan B (Bottom) terhubung ke silinder dan terpisah dari chamber internal.",
     evidenceTag: "OEM FACT",
@@ -326,7 +326,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
     durationSec: 16,
     startTimeSec: 58,
     visualDirection:
-      "Tampilkan gerakan turun dump body pada mode FLOAT (49° → 6°) dengan ringkasan mekanisme chamber C↔D, B&H↔D, head↔bottom tanpa menggambar panah aliran eksternal A/B.",
+      "RF-01 Integrasi 3 Layer Utuh pada mode FLOAT: tampilkan Layer 1, 2, dan 3 seimbang bersama mekanisme chamber internal C↔D, B&H↔D, C/B→silinder, sebagian C/D→steering cooler, head↔bottom terhubung melalui Hoist Valve tanpa panah eksternal A/B.",
     keyTakeaway:
       "Mode FLOAT (p. 34): chamber C, B, H terhubung ke D dan sisi head/bottom silinder saling terhubung tanpa panah eksternal A/B.",
     evidenceTag: "ENGINEERING CORRELATION",

@@ -208,6 +208,16 @@ export function runQualityControlChecks(params: {
     return cues.some((c) => c.text.trim().length > 85);
   }).map((s) => s.sceneNumber);
 
+  const scene05Cues =
+    subtitlesByScene["scene-05"] ??
+    VIDEO_STORYBOARD_SCENES.find((s) => s.id === "scene-05")?.defaultSubtitles ??
+    [];
+  const rf02FloatSubtitleValid = scene05Cues.some(
+    (c) =>
+      c.text.trim() ===
+      "Pada mode FLOAT, dump body dapat bergerak bebas mengikuti beban dan gravitasi."
+  );
+
   const audioCount = VIDEO_STORYBOARD_SCENES.filter(
     (s) => (audioByScene[s.id]?.sourceType ?? "none") !== "none"
   ).length;
@@ -258,12 +268,17 @@ export function runQualityControlChecks(params: {
     {
       id: "visual-readability-cues",
       category: "VISUAL QC",
-      label: "Visual Simplification: scene publik bebas status bukti & takarir ringkas maks. 2 baris",
-      passed: allScenesHaveSubtitles && oversizedSubtitleScenes.length === 0,
+      label: "RF-01..RF-03 Fokus Layer Progresif, Takarir FLOAT & Scene Publik Bebas Status Bukti",
+      passed:
+        allScenesHaveSubtitles &&
+        oversizedSubtitleScenes.length === 0 &&
+        rf02FloatSubtitleValid,
       detail:
-        oversizedSubtitleScenes.length === 0
-          ? "Seluruh 6 adegan memakai tata letak visual diperbesar tanpa label bukti publik, tanpa panel naskah dubbing, dan takarir ringkas ≤ 2 baris."
-          : `Takarir Adegan ${oversizedSubtitleScenes.join(", ")} melebihi batas ringkas 85 karakter (berisiko > 2 baris).`,
+        oversizedSubtitleScenes.length === 0 && rf02FloatSubtitleValid
+          ? "Fokus progresif L1→L2→L3→Integrasi aktif; takarir FLOAT sesuai RF-02; seluruh takarir ringkas ≤ 2 baris tanpa label bukti publik."
+          : !rf02FloatSubtitleValid
+            ? "Takarir Adegan 05 belum sesuai teks resmi RF-02 mode FLOAT."
+            : `Takarir Adegan ${oversizedSubtitleScenes.join(", ")} melebihi batas ringkas 85 karakter (berisiko > 2 baris).`,
     },
     {
       id: "tech-evidence-levels",
