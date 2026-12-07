@@ -672,7 +672,7 @@ async function startServer() {
     res.setHeader("Content-Type", "video/mp4");
     res.setHeader(
       "Content-Disposition",
-      `${dispositionType}; filename="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-AC-PR-001-Rev2-1080x1920.mp4"`
+      `${dispositionType}; filename="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-C02-AudioQC-Rev3-1080x1920.mp4"`
     );
     return res.sendFile(outputPath);
   });

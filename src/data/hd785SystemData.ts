@@ -122,7 +122,7 @@ export const TECHNICAL_EVIDENCE_REGISTER: readonly EvidenceRegisterItem[] = [
       "Kurva kecepatan silinder terhadap payload & faktor koreksi payload numerik tidak tersedia pada manual referensi.",
     ],
     implementationRule:
-      "Menampilkan standar waktu OEM beserta syarat ukur (RPM & suhu oli 50–80 °C), serta melabeli variasi kecepatan payload sebagai SIMULATED / ILLUSTRATIVE – NOT OEM CHARACTERISTIC.",
+      "Menampilkan standar waktu OEM beserta nilai, syarat ukur, dan sumber (13 ± 1.5 detik angkat @ 1,900 rpm; 14 ± 1.5 detik turun FLOAT @ 650 rpm; oli 50–80 °C; SEN05927-01 p. 14 & SEN05913-00 p. 7), serta melabeli variasi kecepatan payload sebagai SIMULATED / ILLUSTRATIVE – NOT OEM CHARACTERISTIC.",
     references: ["SEN05913-00 p. 7", "SEN05927-01 p. 14"],
   },
   {

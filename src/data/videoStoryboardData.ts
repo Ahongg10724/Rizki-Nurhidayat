@@ -340,7 +340,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
     },
     bodyAngleEndDeg: 6,
     narrationScript:
-      "Pada mode Float sesuai manual halaman tiga empat, chamber C, B, dan H terhubung ke D sehingga sisi head dan bottom silinder bebas bergerak, sambil menunggu verifikasi diagram eksternal.",
+      "Pada mode Float, chamber C, B, dan H terhubung ke chamber D. Sisi head dan bottom silinder saling terhubung melalui Hoist Valve, sehingga dump body bergerak bebas mengikuti beban dan gravitasi.",
     finalVoUrl: "/audio/c02-v1.3/scene-05.wav",
   },
   {

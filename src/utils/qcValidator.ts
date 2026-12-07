@@ -208,15 +208,23 @@ export function runQualityControlChecks(params: {
     return cues.some((c) => c.text.trim().length > 85);
   }).map((s) => s.sceneNumber);
 
+  const scene05Scene = VIDEO_STORYBOARD_SCENES.find((s) => s.id === "scene-05");
   const scene05Cues =
-    subtitlesByScene["scene-05"] ??
-    VIDEO_STORYBOARD_SCENES.find((s) => s.id === "scene-05")?.defaultSubtitles ??
-    [];
+    subtitlesByScene["scene-05"] ?? scene05Scene?.defaultSubtitles ?? [];
   const rf02FloatSubtitleValid = scene05Cues.some(
     (c) =>
       c.text.trim() ===
       "Pada mode FLOAT, dump body dapat bergerak bebas mengikuti beban dan gravitasi."
   );
+  const s05NarrationLower = (scene05Scene?.narrationScript ?? "").toLowerCase();
+  const scene05NarrationFloatValid =
+    s05NarrationLower.includes("float") &&
+    s05NarrationLower.includes("chamber") &&
+    s05NarrationLower.includes("head") &&
+    s05NarrationLower.includes("bottom") &&
+    !s05NarrationLower.includes("hepc") &&
+    !s05NarrationLower.includes("hsol") &&
+    !s05NarrationLower.includes("standar waktu oem");
 
   const audioCount = VIDEO_STORYBOARD_SCENES.filter(
     (s) => (audioByScene[s.id]?.sourceType ?? "none") !== "none"
@@ -307,14 +315,19 @@ export function runQualityControlChecks(params: {
     {
       id: "audio-sync-timing",
       category: "VIDEO QC",
-      label: "Ketersediaan & validasi durasi narasi 6 adegan (tanpa percepatan paksa)",
-      passed: audioCount === VIDEO_STORYBOARD_SCENES.length && timingOverflowScenes.length === 0,
+      label: "Ketersediaan, sinkronisasi mekanisme FLOAT (S05), & validasi durasi narasi 6 adegan",
+      passed:
+        audioCount === VIDEO_STORYBOARD_SCENES.length &&
+        timingOverflowScenes.length === 0 &&
+        scene05NarrationFloatValid,
       detail:
         audioCount < VIDEO_STORYBOARD_SCENES.length
           ? `${audioCount}/6 adegan memiliki audio (TTS/VO).`
-          : timingOverflowScenes.length > 0
-            ? `Adegan ${timingOverflowScenes.join(", ")} melebihi batas durasi target.`
-            : "Seluruh 6 adegan memiliki audio natural WAV dalam batas durasi 90 detik.",
+          : !scene05NarrationFloatValid
+            ? "Narasi Adegan 05 harus membahas mekanisme FLOAT tanpa korelasi HEPC/HSOL atau klaim waktu OEM tanpa sumber."
+            : timingOverflowScenes.length > 0
+              ? `Adegan ${timingOverflowScenes.join(", ")} melebihi batas durasi target.`
+              : "Seluruh 6 adegan memiliki audio natural WAV selaras storyboard dalam batas durasi 90 detik.",
     },
     {
       id: "video-mp4-probe",

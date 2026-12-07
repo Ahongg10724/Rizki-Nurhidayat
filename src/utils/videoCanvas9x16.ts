@@ -1473,15 +1473,22 @@ export function drawVerticalSceneFrame(params: {
     drawRoundedRect(ctx, SAFE_X + 348, 784, 228, 72, 8);
     ctx.fillStyle = "#1E293B";
     ctx.fill();
-    ctx.strokeStyle = "#94A3B8";
+    ctx.strokeStyle = scene.simulationState.lever === "FLOAT" ? "#FBBF24" : "#94A3B8";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = "#F8FAFC";
     ctx.font = "700 22px 'IBM Plex Mono', monospace";
     ctx.fillText("HOIST VALVE", SAFE_X + 382, 818, 168);
-    ctx.fillStyle = "#94A3B8";
+    ctx.fillStyle = scene.simulationState.lever === "FLOAT" ? "#FDE68A" : "#94A3B8";
     ctx.font = "500 14px 'DM Sans', sans-serif";
-    ctx.fillText("Ilustrasi Eksternal Manifold", SAFE_X + 370, 842, 190);
+    ctx.fillText(
+      scene.simulationState.lever === "FLOAT"
+        ? "Chamber C↔D · B&H↔D"
+        : "Ilustrasi Eksternal Manifold",
+      SAFE_X + 370,
+      842,
+      190
+    );
 
     ctx.fillStyle = "#CBD5E1";
     ctx.font = "600 15px 'IBM Plex Mono', monospace";
@@ -1501,6 +1508,17 @@ export function drawVerticalSceneFrame(params: {
       ctx.lineTo(SAFE_X + 732, 845);
       ctx.stroke();
       ctx.restore();
+      if (scene.simulationState.lever === "FLOAT") {
+        // Gentle bidirectional equilibrium indicator (no external A/B arrowheads)
+        const eqX =
+          SAFE_X +
+          656 +
+          68 * (0.5 + 0.5 * Math.sin(pulsePhase * Math.PI * 2));
+        ctx.beginPath();
+        ctx.arc(eqX, 845, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#FDE68A";
+        ctx.fill();
+      }
       ctx.fillStyle = "#FBBF24";
       ctx.font = "700 14px 'IBM Plex Mono', monospace";
       ctx.fillText(

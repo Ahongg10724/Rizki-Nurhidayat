@@ -500,7 +500,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
     if (!exportedMp4) return;
     setStudioError(null);
     setIsSavingMp4(true);
-    const fileName = "Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-AC-PR-001-Rev2-1080x1920.mp4";
+    const fileName = "Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-C02-AudioQC-Rev3-1080x1920.mp4";
     try {
       const resp = await fetch(`${exportedMp4.downloadUrl}?download=1`);
       if (resp.status === 410 || resp.status === 404) {
@@ -716,7 +716,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
                 </button>
                 <a
                   href={`${exportedMp4.downloadUrl}?download=1`}
-                  download="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-AC-PR-001-Rev2-1080x1920.mp4"
+                  download="Komatsu-HD785-7-EPC-Hoist-C02-V1.3-MF-C02-AudioQC-Rev3-1080x1920.mp4"
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-200 text-xs font-medium whitespace-nowrap"
                 >
                   <span>Unduh Link Langsung</span>
