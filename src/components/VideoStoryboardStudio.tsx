@@ -987,11 +987,11 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
         {/* RIGHT: Tabbed Controls (6-Scene + VO Manager | Subtitle Timing Editor | QC Validation) */}
         <div className="lg:col-span-7 space-y-4">
           {/* Segmented Tab Switcher */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B1117] border border-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-1 rounded-lg bg-[#0B1117] border border-slate-800">
             <button
               type="button"
               onClick={() => setEditorTab("scenes")}
-              className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`py-2.5 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
                 editorTab === "scenes"
                   ? "bg-amber-500 text-slate-950"
                   : "text-slate-300 hover:text-white"
@@ -1002,7 +1002,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
             <button
               type="button"
               onClick={() => setEditorTab("subtitles")}
-              className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`py-2.5 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
                 editorTab === "subtitles"
                   ? "bg-amber-500 text-slate-950"
                   : "text-slate-300 hover:text-white"
@@ -1013,7 +1013,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
             <button
               type="button"
               onClick={() => setEditorTab("qc")}
-              className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`py-2.5 px-3 rounded-md text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
                 editorTab === "qc"
                   ? "bg-amber-500 text-slate-950"
                   : "text-slate-300 hover:text-white"

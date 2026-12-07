@@ -93,7 +93,7 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-01-cue-1",
       startOffsetSec: 0,
       endOffsetSec: 4.6,
-      text: "Sistem hoist HD785-7 bekerja dalam tiga layer terpisah.",
+      text: "Sistem hoist HD785-7 bekerja dalam tiga layer utama.",
     },
     {
       id: "scene-01-cue-2",
@@ -107,7 +107,7 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-02-cue-1",
       startOffsetSec: 0,
       endOffsetSec: 5.8,
-      text: "Dump lever memutar potensiometer dengan dua sinyal berlawanan.",
+      text: "Tuas dump memutar potensiometer dengan dua sinyal berlawanan.",
     },
     {
       id: "scene-02-cue-2",
@@ -119,7 +119,7 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-02-cue-3",
       startOffsetSec: 11.4,
       endOffsetSec: 17,
-      text: "Jalur kontrol listrik terpisah penuh dari sirkuit oli.",
+      text: "Kontrol listrik ini bekerja terpisah dari jalur oli.",
     },
   ],
   "scene-03": [
@@ -139,7 +139,7 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-03-cue-3",
       startOffsetSec: 12,
       endOffsetSec: 18,
-      text: "P2 khusus pick-up port, bukan output pilot ke Hoist Valve.",
+      text: "P2 berfungsi sebagai pick-up port, bukan jalur pilot.",
     },
   ],
   "scene-04": [
@@ -153,13 +153,13 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-04-cue-2",
       startOffsetSec: 4.4,
       endOffsetSec: 9,
-      text: "Port eksternal A (Head) dan B (Bottom) ke silinder.",
+      text: "Hanya Port A (Head) dan B (Bottom) terhubung ke silinder.",
     },
     {
       id: "scene-04-cue-3",
       startOffsetSec: 9,
       endOffsetSec: 13,
-      text: "Penamaan port eksternal terpisah dari chamber internal.",
+      text: "Port eksternal A dan B berbeda dari chamber internal.",
     },
   ],
   "scene-05": [
@@ -179,7 +179,7 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-05-cue-3",
       startOffsetSec: 11,
       endOffsetSec: 16,
-      text: "Panah eksternal A/B ditahan menunggu diagram OEM.",
+      text: "Dump body turun perlahan mengikuti aliran internal ini.",
     },
   ],
   "scene-06": [
@@ -187,13 +187,13 @@ export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
       id: "scene-06-cue-1",
       startOffsetSec: 0,
       endOffsetSec: 6.5,
-      text: "Pahami hubungan EPC Valve dan Hoist lewat 3 layer.",
+      text: "Pahami hubungan EPC Valve dan Hoist lewat 3 layer ini.",
     },
     {
       id: "scene-06-cue-2",
       startOffsetSec: 6.5,
       endOffsetSec: 11.5,
-      text: "Bagian mana yang paling sulit? Tulis di komentar!",
+      text: "Bagian mana yang paling sulit? Tulis di kolom komentar!",
     },
     {
       id: "scene-06-cue-3",

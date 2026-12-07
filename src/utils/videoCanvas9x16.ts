@@ -414,7 +414,7 @@ export function drawVerticalSceneFrame(params: {
       : scene.simulationState.lever === "FLOAT"
         ? "CHAMBER C↔D, B&H↔D"
         : scene.simulationState.lever === "LOWER"
-          ? "MODE LOWER (VERIF. P.35)"
+          ? "MODE LOWER · CHAMBER P.35"
           : "PORT A/B TERTAHAN";
 
   ctx.save();
@@ -514,7 +514,7 @@ export function drawVerticalSceneFrame(params: {
     ctx.fillStyle = "#FBBF24";
     ctx.font = "700 14px 'IBM Plex Mono', monospace";
     ctx.fillText(
-      scene.simulationState.lever === "FLOAT" ? "Head↔Btm" : "Verif p35",
+      scene.simulationState.lever === "FLOAT" ? "Head↔Btm" : "Chamber p.35",
       SAFE_X + 654,
       830
     );
@@ -622,7 +622,7 @@ export function drawVerticalSceneFrame(params: {
     ctx.font = "700 19px 'IBM Plex Mono', monospace";
     ctx.fillText(`Port ${hp.port}`, bx + 14, by + 27);
     ctx.fillStyle = "#CBD5E1";
-    ctx.font = "500 13.5px 'DM Sans', sans-serif";
+    ctx.font = "500 14.5px 'DM Sans', sans-serif";
     ctx.fillText(portShortRole[hp.port] ?? "", bx + 14, by + 49, 114);
   });
 
