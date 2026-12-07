@@ -20,9 +20,9 @@ import {
   XCircle,
 } from "lucide-react";
 import {
-  buildAutoSubtitlesFromScript,
   C02_TOTAL_DURATION_SEC,
   formatStoryboardAsText,
+  getDefaultSubtitlesForScene,
   SubtitleCue,
   VIDEO_STORYBOARD_SCENES,
   VideoScene,
@@ -439,11 +439,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
   const resetCues = () => {
     setSubtitlesByScene((prev) => ({
       ...prev,
-      [activeScene.id]: buildAutoSubtitlesFromScript(
-        activeScene.id,
-        activeScene.narrationScript,
-        activeScene.durationSec
-      ),
+      [activeScene.id]: getDefaultSubtitlesForScene(activeScene.id),
     }));
   };
 
@@ -1034,7 +1030,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
                 const isSelected = idx === activeSceneIndex;
                 const meta = audioMetaByScene[scene.id];
                 const overflow =
-                  meta && meta.durationSec > scene.durationSec + 0.25;
+                  meta && meta.durationSec > scene.durationSec;
 
                 return (
                   <div
@@ -1133,10 +1129,10 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-100">
-                    Editor Takarir — Adegan {activeScene.sceneNumber} ({activeScene.durationSec} detik)
+                    Editor Takarir Ringkas (Maks. 2 Baris) — Adegan {activeScene.sceneNumber} ({activeScene.durationSec} detik)
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Sesuaikan waktu mulai/selesai dan teks takarir; perubahan langsung tampil pada kanvas 9:16 dan ekspor MP4.
+                    Gunakan takarir inti narasi (≤ 85 karakter / maks. 2 baris) yang sinkron dengan audio; hindari menyalin naskah dubbing utuh.
                   </p>
                   {activeAudioMeta && (
                     <div
@@ -1157,7 +1153,7 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Naskah</span>
+                    <span>Reset Takarir</span>
                   </button>
                   <button
                     type="button"
@@ -1178,7 +1174,16 @@ export const VideoStoryboardStudio: React.FC<VideoStoryboardStudioProps> = ({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-mono text-amber-400">
-                        Baris #{idx + 1}
+                        Baris #{idx + 1} ·{" "}
+                        <span
+                          className={
+                            cue.text.trim().length > 85
+                              ? "text-red-400"
+                              : "text-slate-400"
+                          }
+                        >
+                          {cue.text.trim().length}/85 kar
+                        </span>
                       </span>
                       <div className="flex items-center gap-2 text-xs font-mono">
                         <label className="flex items-center gap-1 text-slate-400">

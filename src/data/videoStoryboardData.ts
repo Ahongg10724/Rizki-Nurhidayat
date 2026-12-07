@@ -87,19 +87,144 @@ export function buildAutoSubtitlesFromScript(
   });
 }
 
+export const CONCISE_SUBTITLES_BY_SCENE: Record<string, SubtitleCue[]> = {
+  "scene-01": [
+    {
+      id: "scene-01-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 4.6,
+      text: "Sistem hoist HD785-7 bekerja dalam tiga layer terpisah.",
+    },
+    {
+      id: "scene-01-cue-2",
+      startOffsetSec: 4.6,
+      endOffsetSec: 10,
+      text: "Kontrol Elektronik, Pilot EPC Valve, dan Hidrolik Utama.",
+    },
+  ],
+  "scene-02": [
+    {
+      id: "scene-02-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 5.8,
+      text: "Dump lever memutar potensiometer dengan dua sinyal berlawanan.",
+    },
+    {
+      id: "scene-02-cue-2",
+      startOffsetSec: 5.8,
+      endOffsetSec: 11.4,
+      text: "Retarder Controller mengaktifkan sinyal HEPC dan HSOL.",
+    },
+    {
+      id: "scene-02-cue-3",
+      startOffsetSec: 11.4,
+      endOffsetSec: 17,
+      text: "Jalur kontrol listrik terpisah penuh dari sirkuit oli.",
+    },
+  ],
+  "scene-03": [
+    {
+      id: "scene-03-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 6,
+      text: "EPC Valve: P1 dari tangki, T1 dan T2 kembali ke tangki.",
+    },
+    {
+      id: "scene-03-cue-2",
+      startOffsetSec: 6,
+      endOffsetSec: 12,
+      text: "Port A ke sisi Raise, Port B ke sisi Lower.",
+    },
+    {
+      id: "scene-03-cue-3",
+      startOffsetSec: 12,
+      endOffsetSec: 18,
+      text: "P2 khusus pick-up port, bukan output pilot ke Hoist Valve.",
+    },
+  ],
+  "scene-04": [
+    {
+      id: "scene-04-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 4.4,
+      text: "Suplai Steering masuk ke Port P Hoist Valve.",
+    },
+    {
+      id: "scene-04-cue-2",
+      startOffsetSec: 4.4,
+      endOffsetSec: 9,
+      text: "Port eksternal A (Head) dan B (Bottom) ke silinder.",
+    },
+    {
+      id: "scene-04-cue-3",
+      startOffsetSec: 9,
+      endOffsetSec: 13,
+      text: "Penamaan port eksternal terpisah dari chamber internal.",
+    },
+  ],
+  "scene-05": [
+    {
+      id: "scene-05-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 5.5,
+      text: "Mode Float: chamber C, B, dan H terhubung ke D.",
+    },
+    {
+      id: "scene-05-cue-2",
+      startOffsetSec: 5.5,
+      endOffsetSec: 11,
+      text: "Sisi head dan bottom silinder saling terhubung bebas.",
+    },
+    {
+      id: "scene-05-cue-3",
+      startOffsetSec: 11,
+      endOffsetSec: 16,
+      text: "Panah eksternal A/B ditahan menunggu diagram OEM.",
+    },
+  ],
+  "scene-06": [
+    {
+      id: "scene-06-cue-1",
+      startOffsetSec: 0,
+      endOffsetSec: 6.5,
+      text: "Pahami hubungan EPC Valve dan Hoist lewat 3 layer.",
+    },
+    {
+      id: "scene-06-cue-2",
+      startOffsetSec: 6.5,
+      endOffsetSec: 11.5,
+      text: "Bagian mana yang paling sulit? Tulis di komentar!",
+    },
+    {
+      id: "scene-06-cue-3",
+      startOffsetSec: 11.5,
+      endOffsetSec: 16,
+      text: "MECHANIC FIELD ACADEMY — Understand the Machine.",
+    },
+  ],
+};
+
+export function getDefaultSubtitlesForScene(sceneId: string): SubtitleCue[] {
+  const preset = CONCISE_SUBTITLES_BY_SCENE[sceneId];
+  if (preset && preset.length > 0) {
+    return preset.map((cue) => ({ ...cue }));
+  }
+  return [];
+}
+
 const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-01",
     sceneNumber: "01",
-    title: "Opening · Arsitektur 3 Layer HD785-7",
+    title: "Arsitektur 3 Layer Hoist HD785-7",
     layerFocus: "overview",
     layerLabel: "Scene 01 · Opening",
     durationSec: 10,
     startTimeSec: 0,
     visualDirection:
-      "Tampilkan kerangka 3 layer terpisah pada posisi awal HOLD (0.00 MPa kondisi awal/default simulasi, bukan pengukuran aktual/target OEM): Layer 1 Electrical Control, Layer 2 Pilot EPC Valve, dan Layer 3 Main Hydraulic.",
+      "Tampilkan diagram 3 layer yang lega pada posisi awal HOLD (0.00 MPa) dan unit HD785-7 diperbesar tanpa label status bukti atau blok naskah.",
     keyTakeaway:
-      "Pengendalian hoist HD785-7 memisahkan sinyal listrik, tekanan pilot EPC, dan aliran hidrolik utama.",
+      "Pengendalian hoist HD785-7 memisahkan Kontrol Elektronik, Pilot EPC Valve, dan Hidrolik Utama.",
     evidenceTag: "OEM FACT",
     simulationState: {
       lever: "HOLD",
@@ -117,15 +242,15 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-02",
     sceneNumber: "02",
-    title: "Electrical Control · Lever & Retarder Controller",
+    title: "Electrical Control · Lever & Controller",
     layerFocus: "layer1",
     layerLabel: "Scene 02 · Electrical Control",
     durationSec: 17,
     startTimeSec: 10,
     visualDirection:
-      "Animasi Dump Control Lever (RAISE/HOLD/FLOAT/LOWER) memutar potentiometer dengan dua sinyal berlawanan menuju Retarder Controller -> output HEPC & HSOL.",
+      "Sorot blok alur Layer 1 (Dump Lever → Potentiometer Ch A/B → Retarder Controller → HEPC & HSOL) bersama gerak awal bak HD785-7 dan takarir ringkas maks. 2 baris.",
     keyTakeaway:
-      "Potentiometer mengirim dua sinyal berlawanan ke Retarder Controller untuk mengendalikan HEPC dan HSOL (SEN05917-03 pp. 42–47).",
+      "Potentiometer mengirim dua sinyal berlawanan ke Retarder Controller untuk mengaktifkan HEPC dan HSOL secara terpisah dari oli.",
     evidenceTag: "OEM FACT",
     simulationState: {
       lever: "RAISE",
@@ -143,15 +268,15 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-03",
     sceneNumber: "03",
-    title: "Pilot / Control Function · EPC Valve (P1/P2/T1/T2)",
+    title: "Pilot / Control · EPC Valve (P1/P2/T1/T2)",
     layerFocus: "layer2",
     layerLabel: "Scene 03 · Pilot / Control Function",
     durationSec: 18,
     startTimeSec: 27,
     visualDirection:
-      "Sesuai SEN05913-00 p. 37 & V0.6: P1 = from hydraulic tank, P2 = pick-up port (bukan jalur output pilot ke Hoist Valve), T1/T2 = to hydraulic tank, A = RAISE pilot side, B = LOWER pilot side. Korelasi EPC↔Hoist (PA/PB) garis titik-titik; P2 vs plug (2) SEN05929-06 PARTIAL.",
+      "Sorot skematik EPC Valve yang disederhanakan: P1 (tangki), T1/T2 (tangki), Port A (Raise), Port B (Lower), dan P2 terpisah sebagai pick-up port; garis korelasi titik-titik ke Hoist PA/PB.",
     keyTakeaway:
-      "P1 dari tangki, T1/T2 ke tangki, P2 khusus pick-up port (bukan jalur output pilot ke Hoist Valve); acuan OEM 2.6/3.4±0.49 MPa pada oli 50–80 °C.",
+      "P1 dari tangki, T1/T2 ke tangki, A/B ke sisi Raise/Lower, dan P2 khusus pick-up port (bukan jalur output pilot).",
     evidenceTag: "OEM FACT",
     simulationState: {
       lever: "RAISE",
@@ -169,15 +294,15 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-04",
     sceneNumber: "04",
-    title: "Main Hydraulic · Port Eksternal A/B vs Chamber Internal",
+    title: "Main Hydraulic · Hoist Valve & Cylinder",
     layerFocus: "layer3",
     layerLabel: "Scene 04 · Main Hydraulic",
     durationSec: 13,
     startTimeSec: 45,
     visualDirection:
-      "Ilustrasi eksternal Hoist Valve (VA-05, tanpa cutaway): Steering Control Valve → Port P; Port Eksternal A (Head End) & B (Bottom End) terpisah tegas dari Chamber Internal A/B (SEN05913-00 p. 35); Pilot Interface PA/PB & Supply/Return P/T.",
+      "Perbesar ilustrasi eksternal Hoist Valve (PA/PB/P/T/A/B): panah searah Steering → Port P dan panah dua arah Port A/B ↔ Hoist Cylinder saat dump body naik ke 49°.",
     keyTakeaway:
-      "Port Eksternal A (Head End) & B (Bottom End) pada Master V0.6 terpisah dari penamaan Chamber Internal A/B (SEN05913-00 p. 35).",
+      "Suplai Steering masuk Port P Hoist Valve; hanya Port Eksternal A (Head) dan B (Bottom) terhubung ke silinder dan terpisah dari chamber internal.",
     evidenceTag: "OEM FACT",
     simulationState: {
       lever: "RAISE",
@@ -195,15 +320,15 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-05",
     sceneNumber: "05",
-    title: "System Integration · FLOAT (p. 34) & Korelasi Teknik",
+    title: "System Integration · Mode FLOAT",
     layerFocus: "overview",
     layerLabel: "Scene 05 · System Integration",
     durationSec: 16,
     startTimeSec: 58,
     visualDirection:
-      "Pada mode FLOAT (SEN05913-00 p. 34), tampilkan mekanisme internal: Chamber C↔D, B & H↔D, oli steering via C/B→silinder, sebagian C/D→cooler, sisi head & bottom saling terhubung; JANGAN gambar panah eksternal A/B pada FLOAT.",
+      "Tampilkan gerakan turun dump body pada mode FLOAT (49° → 6°) dengan ringkasan mekanisme chamber C↔D, B&H↔D, head↔bottom tanpa menggambar panah aliran eksternal A/B.",
     keyTakeaway:
-      "FLOAT (p. 34): C↔D, B&H↔D, head & bottom terhubung; standar turun OEM 14±1.5s @ 650 rpm, oli 50–80 °C; panah eksternal A/B ditahan.",
+      "Mode FLOAT (p. 34): chamber C, B, H terhubung ke D dan sisi head/bottom silinder saling terhubung tanpa panah eksternal A/B.",
     evidenceTag: "ENGINEERING CORRELATION",
     simulationState: {
       lever: "FLOAT",
@@ -221,13 +346,13 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
   {
     id: "scene-06",
     sceneNumber: "06",
-    title: "Closing · Call to Action Resmi C02 V1.3",
+    title: "Closing · 3 Layer & Diskusi Teknis",
     layerFocus: "overview",
     layerLabel: "Scene 06 · Closing",
     durationSec: 16,
     startTimeSec: 74,
     visualDirection:
-      "Tampilkan ringkasan 3 layer utuh bersama branding MECHANIC FIELD ACADEMY dan takarir ajakan komentar resmi C02 V1.3 (HOLD default 0.00 MPa disertai keterangan simulasi).",
+      "Tampilkan keseluruhan arsitektur 3 layer bersih bersama unit HD785-7 posisi HOLD, branding MECHANIC FIELD ACADEMY, dan takarir CTA ringkas maks. 2 baris.",
     keyTakeaway:
       "MECHANIC FIELD ACADEMY — Understand the Machine. Master the System.",
     evidenceTag: "ENGINEERING EXPLANATION",
@@ -247,11 +372,7 @@ const RAW_SCENES: Omit<VideoScene, "defaultSubtitles">[] = [
 
 export const VIDEO_STORYBOARD_SCENES: VideoScene[] = RAW_SCENES.map((scene) => ({
   ...scene,
-  defaultSubtitles: buildAutoSubtitlesFromScript(
-    scene.id,
-    scene.narrationScript,
-    scene.durationSec
-  ),
+  defaultSubtitles: getDefaultSubtitlesForScene(scene.id),
 }));
 
 export function formatStoryboardAsText(
@@ -270,11 +391,11 @@ export function formatStoryboardAsText(
       return (
         `=== ADEGAN ${s.sceneNumber}: ${s.title} ===\n` +
         `Waktu: ${s.startTimeSec}s - ${s.startTimeSec + s.durationSec}s (Durasi ${s.durationSec} detik)\n` +
-        `Fokus: ${s.layerLabel} | Klasifikasi: ${s.evidenceTag}\n` +
+        `Fokus: ${s.layerLabel}\n` +
         `Arahan Visual: ${s.visualDirection}\n` +
         `Poin Kunci: ${s.keyTakeaway}\n` +
         `Naskah Voiceover:\n"${s.narrationScript}"\n` +
-        `Takarir:\n${cueText}\n`
+        `Takarir Ringkas (Maks. 2 Baris):\n${cueText}\n`
       );
     })
     .join("\n");

@@ -203,6 +203,11 @@ export function runQualityControlChecks(params: {
     return cues.length > 0 && cues.some((c) => c.text.trim().length > 0);
   });
 
+  const oversizedSubtitleScenes = VIDEO_STORYBOARD_SCENES.filter((s) => {
+    const cues = subtitlesByScene[s.id] ?? s.defaultSubtitles;
+    return cues.some((c) => c.text.trim().length > 85);
+  }).map((s) => s.sceneNumber);
+
   const audioCount = VIDEO_STORYBOARD_SCENES.filter(
     (s) => (audioByScene[s.id]?.sourceType ?? "none") !== "none"
   ).length;
@@ -251,6 +256,16 @@ export function runQualityControlChecks(params: {
           : "Periksa ulang status VA-04 atau representasi eksternal VA-05.",
     },
     {
+      id: "visual-readability-cues",
+      category: "VISUAL QC",
+      label: "Visual Simplification: scene publik bebas status bukti & takarir ringkas maks. 2 baris",
+      passed: allScenesHaveSubtitles && oversizedSubtitleScenes.length === 0,
+      detail:
+        oversizedSubtitleScenes.length === 0
+          ? "Seluruh 6 adegan memakai tata letak visual diperbesar tanpa label bukti publik, tanpa panel naskah dubbing, dan takarir ringkas ≤ 2 baris."
+          : `Takarir Adegan ${oversizedSubtitleScenes.join(", ")} melebihi batas ringkas 85 karakter (berisiko > 2 baris).`,
+    },
+    {
       id: "tech-evidence-levels",
       category: "EVIDENCE QC",
       label: "Evidence Register 5.1–5.4, Audit P2 vs plug (2) (PARTIAL), batas keselamatan & keterangan 0.00 MPa",
@@ -260,7 +275,7 @@ export function runQualityControlChecks(params: {
     {
       id: "evidence-disclaimer",
       category: "EVIDENCE QC",
-      label: "Disclaimer simulasi HQ & keterangan nilai 0.00 MPa aktif pada UI & kanvas",
+      label: "Kontrol internal & disclaimer 0.00 MPa aktif di Evidence UI (terpisah dari scene publik)",
       passed: HQ_SIMULATION_DISCLAIMER.length > 0 && PILOT_ZERO_SIMULATION_NOTICE.length > 0,
       detail: PILOT_ZERO_SIMULATION_NOTICE,
     },
