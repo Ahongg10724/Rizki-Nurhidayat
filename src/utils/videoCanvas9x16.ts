@@ -866,8 +866,8 @@ export function drawVerticalSceneFrame(params: {
 
     ctx.fillStyle = "#F8FAFC";
     ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("Titik Ukur Tekanan", SAFE_X + 714, 586, 190);
-    ctx.fillText("(Terpisah)", SAFE_X + 714, 612, 190);
+    ctx.fillText("Port Terpisah", SAFE_X + 714, 586, 190);
+    ctx.fillText("(SEN05913-00 p. 37)", SAFE_X + 714, 612, 190);
 
     ctx.fillStyle = "#CBD5E1";
     ctx.font = "500 16px 'DM Sans', sans-serif";
